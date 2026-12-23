@@ -928,12 +928,12 @@
     dark.ctx.setTransform(1, 0, 0, 1, 0, 0);
     dark.ctx.drawImage(base.canvas, 0, 0);
     dark.ctx.globalCompositeOperation = 'source-atop';
-    dark.ctx.fillStyle = 'rgba(4, 10, 30, 0.60)';
+    dark.ctx.fillStyle = 'rgba(4, 10, 30, 0.50)';
     dark.ctx.fillRect(0, 0, pw, ph);
-    dark.ctx.fillStyle = 'rgba(30, 60, 120, 0.20)';
+    dark.ctx.fillStyle = 'rgba(30, 60, 120, 0.26)';
     dark.ctx.fillRect(0, 0, pw, ph);
     dark.ctx.globalCompositeOperation = 'screen';
-    dark.ctx.globalAlpha = 0.16;
+    dark.ctx.globalAlpha = 0.10;
     dark.ctx.drawImage(glow.canvas, 0, 0);
     dark.ctx.restore();
     off.sceneDark = dark;
@@ -1147,7 +1147,7 @@
     var ts = L.topStar;
     var pulse = 0.5 + 0.5 * Math.sin(t * 2.1);
     var R = ts.r * (3.4 + 0.5 * pulse);
-    var a = (0.18 + 0.5 * L2) * (0.75 + 0.25 * pulse);
+    var a = (0.32 + 0.38 * L2) * (0.75 + 0.25 * pulse);
     var g = ctx.createRadialGradient(ts.x, ts.y, 0, ts.x, ts.y, R);
     g.addColorStop(0, 'rgba(255,240,190,' + a.toFixed(3) + ')');
     g.addColorStop(0.45, 'rgba(255,210,120,' + (a * 0.45).toFixed(3) + ')');
