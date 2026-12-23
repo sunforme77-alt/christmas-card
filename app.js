@@ -947,6 +947,12 @@
     skyGrad.addColorStop(1, '#1c4c86');
     off.auroraA = makeAurora(1);
     off.auroraB = makeAurora(2);
+    // 하늘 + 오로라 정적 레이어
+    var sky = makeLayer();
+    sky.ctx.fillStyle = skyGrad;
+    sky.ctx.fillRect(0, 0, layout.w, layout.h);
+    drawAurora(sky.ctx, 0);
+    off.sky = sky;
     bgReady = false;
     lastBgAt = -10;
     lastLightDrawn = -1;
@@ -1194,17 +1200,14 @@
     ctx.restore();
   }
 
-  /* 캐시용 배경 프레임: 하늘 + 오로라 + 별 + (꺼짐/켜짐) 장면 */
+  /* 캐시용 배경 프레임: 하늘+오로라 + (꺼짐/켜짐) 장면 */
   function renderBgFrame(t) {
     var L = layout, w = L.w, h = L.h;
     var c = off.bg.ctx;
     c.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
     c.globalAlpha = 1;
     c.globalCompositeOperation = 'source-over';
-    c.fillStyle = skyGrad;
-    c.fillRect(0, 0, w, h);
-    drawAurora(c, t);
-    drawStars(c, t);
+    c.drawImage(off.sky.canvas, 0, 0, w, h);
     c.drawImage(off.sceneDark.canvas, 0, 0, w, h);
     var L2 = easeOutCubic(clamp(state.light, 0, 1));
     if (L2 > 0.001) {
@@ -1221,7 +1224,7 @@
     var L = layout, w = L.w, h = L.h;
     var dpr = L.dpr;
     var L2 = easeOutCubic(clamp(state.light, 0, 1));
-    var needsBg = !bgReady || state.light !== lastLightDrawn || Math.abs(state.light - state.lightTarget) > 0.0005 || (t - lastBgAt) > 0.085;
+    var needsBg = !bgReady || state.light !== lastLightDrawn || Math.abs(state.light - state.lightTarget) > 0.0005;
     if (needsBg) renderBgFrame(t);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1229,6 +1232,8 @@
     ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(off.bg.canvas, 0, 0, w, h);
 
+    // 반짝이는 별 (작은 점이라 매 프레임 그려도 가벼움)
+    drawStars(ctx, t);
     // 반짝임
     drawTwinkles(t, L2);
 
