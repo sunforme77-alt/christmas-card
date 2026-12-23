@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>크리스마스 깜짝 선물이 도착했어요 🎄</title>
+<meta name="description" content="별을 눌러 따뜻한 성탄 메시지를 확인해 보세요!">
+<meta name="theme-color" content="#07122c">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<!-- Open Graph (KakaoTalk 등 링크 미리보기) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="크리스마스 깜짝 선물">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="크리스마스 깜짝 선물이 도착했어요 🎄">
+<meta property="og:description" content="별을 눌러 따뜻한 성탄 메시지를 확인해 보세요!">
+<meta property="og:url" content="https://sunforme77-alt.github.io/christmas-card/">
+<meta property="og:image" content="https://sunforme77-alt.github.io/christmas-card/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="눈 내리는 겨울 밤, 반짝이는 크리스마스 트리와 선물 상자">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="크리스마스 깜짝 선물이 도착했어요 🎄">
+<meta name="twitter:description" content="별을 눌러 따뜻한 성탄 메시지를 확인해 보세요!">
+<meta name="twitter:image" content="https://sunforme77-alt.github.io/christmas-card/og-image.png">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ───────── 첫 화면: 겨울 밤 크리스마스 장면 ───────── -->
+  <section class="scene" id="scene" aria-label="크리스마스 카드">
+    <canvas id="scene-canvas" aria-hidden="true"></canvas>
+
+    <header class="greeting" id="greeting" aria-label="구종희 님이 크리스마스 깜짝 선물을 남겼어요 🎄">
+      <span class="greeting-name" id="greetName">구종희</span>
+      <span class="greeting-tail">님이 크리스마스 깜짝 선물을 남겼어요 🎄</span>
+    </header>
+
+    <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="효과음 끄기" title="효과음 켜기/끄기">
+      <span id="soundIcon" aria-hidden="true">🔊</span>
+    </button>
+
+    <section class="message" id="message" aria-live="polite" aria-hidden="true">
+      <div class="msg-deco" aria-hidden="true">✦ ❄ ✦</div>
+      <h1 class="msg-title" id="msgTitle" tabindex="-1">메리 크리스마스!</h1>
+      <p class="msg-line l1">메리 크리스마스~♡</p>
+      <p class="msg-line l2">행복한 성탄절 되세요.</p>
+      <p class="msg-from"><span class="from-inner" id="fromLine"><span class="from-word">from</span> <span class="from-name" id="msgName">구종희</span></span></p>
+    </section>
+
+    <p class="hint" id="hint">별을 눌러 보세요 ✨</p>
+
+    <button class="star-btn" id="starBtn" type="button" aria-label="별을 눌러 크리스마스 메시지 열기">
+      <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="starGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fffbe3"/>
+            <stop offset="0.42" stop-color="#ffe07a"/>
+            <stop offset="1" stop-color="#f2a11f"/>
+          </linearGradient>
+        </defs>
+        <polygon points="50,6 61.2,34.6 91.8,36.4 68.1,55.9 75.9,85.6 50,69 24.1,85.6 31.9,55.9 8.2,36.4 38.8,34.6" fill="#ffdf7e" opacity="0.32" transform="translate(50 52) scale(1.22) translate(-50 -52)"/>
+        <polygon points="50,6 61.2,34.6 91.8,36.4 68.1,55.9 75.9,85.6 50,69 24.1,85.6 31.9,55.9 8.2,36.4 38.8,34.6" fill="url(#starGrad)" stroke="#fff3c4" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M50 14 L56 36 L48 52 Z" fill="#ffffff" opacity="0.35"/>
+        <ellipse cx="42" cy="38" rx="6" ry="3.4" fill="#ffffff" opacity="0.55" transform="rotate(-28 42 38)"/>
+      </svg>
+    </button>
+
+    <!-- 빨간 선물 상자 위 라벨 (배경 판은 캔버스가 그림) -->
+    <div class="gift-label" id="giftLabel">
+      <span class="gift-label-title" id="giftTitle">보낸 사람:</span>
+      <span class="gift-label-name" id="giftName">구종희</span>
+    </div>
+  </section>
+
+  <!-- ───────── 내 이름으로 보내기 (메시지를 연 뒤 아래에 나타남) ───────── -->
+  <section class="share-section" id="share" aria-labelledby="shareTitle">
+    <div class="share-card">
+      <h2 class="share-title" id="shareTitle">💙 내 이름으로 보내세요</h2>
+      <p class="share-sub">이 카드를 내 이름으로 바꿔 소중한 사람에게 보내 보세요.</p>
+
+      <form class="share-form" id="shareForm" novalidate autocomplete="off">
+        <label class="sr-only" for="nameInput">보낼 사람 이름</label>
+        <input id="nameInput" name="from" type="text" placeholder="예: 홍길동" maxlength="20" autocomplete="name" enterkeyhint="done">
+        <button type="submit" class="btn-primary" id="createBtn">내 카드 만들기</button>
+      </form>
+
+      <div class="link-box" id="linkBox">
+        <label class="link-label" for="shareLink">내 카드 공유 링크</label>
+        <input class="link-preview" id="shareLink" type="text" readonly spellcheck="false" aria-label="내 카드 공유 링크">
+        <div class="link-actions">
+          <button type="button" class="btn-ghost btn-copy" id="copyBtn">📋 링크 복사</button>
+          <button type="button" class="btn-ghost btn-share" id="shareBtn">💌 공유하기</button>
+        </div>
+        <div class="link-foot">
+          <button type="button" class="btn-link" id="previewBtn">↑ 바뀐 카드 보기</button>
+        </div>
+      </div>
+
+      <p class="share-note">💡 링크를 받은 친구도 자기 이름으로 바꿔 이어서 보낼 수 있어요.</p>
+    </div>
+  </section>
+
+  <button type="button" class="share-cue" id="shareCue" aria-label="내 이름으로 보내기 항목으로 이동">
+    💙 내 이름으로 보내세요 <span class="cue-arrow" aria-hidden="true">↓</span>
+  </button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">메리 크리스마스~♡ 행복한 성탄절 되세요. from 구종희<br>별을 누르는 재미난 카드를 보려면 브라우저에서 자바스크립트를 켜 주세요.</div>
+  </noscript>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
