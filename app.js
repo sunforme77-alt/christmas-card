@@ -935,6 +935,8 @@
     dark.ctx.globalCompositeOperation = 'screen';
     dark.ctx.globalAlpha = 0.10;
     dark.ctx.drawImage(glow.canvas, 0, 0);
+    dark.ctx.globalAlpha = 1;
+    drawSoftEllipse(dark.ctx, layout.topStar.x, layout.topStar.y, layout.topStar.r * 1.9, layout.topStar.r * 1.9, '255,210,120', 0.5);
     dark.ctx.restore();
     off.sceneDark = dark;
 

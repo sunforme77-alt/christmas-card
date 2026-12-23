@@ -373,9 +373,19 @@ body.opened .star-btn::before { animation: none; opacity: 0; }
   display: none;
   padding: 54px 16px calc(62px + var(--safe-bottom));
   background:
-    radial-gradient(760px 420px at 50% 0%, rgba(56, 132, 206, 0.24), transparent 70%),
-    radial-gradient(600px 300px at 15% 30%, rgba(80, 230, 190, 0.1), transparent 70%),
-    linear-gradient(180deg, #0a1a3e 0%, #071230 45%, #040a1c 100%);
+    radial-gradient(760px 380px at 50% -6%, rgba(56, 132, 206, 0.2), transparent 70%),
+    radial-gradient(600px 300px at 15% 32%, rgba(80, 230, 190, 0.08), transparent 70%),
+    linear-gradient(180deg, #081634 0%, #071230 45%, #040a1c 100%);
+}
+.share-section::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 72px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(3, 8, 22, 0.6), rgba(3, 8, 22, 0));
 }
 body.opened .share-section { display: block; animation: shareIn 0.9s ease 0.15s both; }
 @keyframes shareIn {
@@ -415,6 +425,10 @@ body.opened .share-section { display: block; animation: shareIn 0.9s ease 0.15s 
   font-weight: 700;
   font-size: clamp(1.35rem, 4.6vw, 1.7rem);
   line-height: 1.3;
+  color: #ffe9b0;
+}
+.share-title .title-emoji { margin-right: 2px; }
+.share-title .title-text {
   background: linear-gradient(180deg, #fffbe0, #ffd863 70%, #efa72c);
   -webkit-background-clip: text;
   background-clip: text;
@@ -494,7 +508,7 @@ body.opened .share-section { display: block; animation: shareIn 0.9s ease 0.15s 
   background: rgba(255, 255, 255, 0.05);
   padding: 0 12px;
   color: #cfe0ff;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   outline: none;
   font-family: inherit;
 }
