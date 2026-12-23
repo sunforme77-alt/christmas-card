@@ -233,9 +233,10 @@
   var ctx = canvas.getContext('2d');
   var layout = { w: 0, h: 0, dpr: 1, H: 0, cx: 0, baseY: 0 };
   var sceneData = { stars: [], heroStars: [], pines: [], tiers: [], ornaments: [], bulbs: [], cabin: null };
-  var off = { baseLit: null, baseDark: null, glowLit: null, auroraA: null, auroraB: null };
+  var off = { sceneLit: null, sceneDark: null, bg: null, auroraA: null, auroraB: null };
   var skyGrad = null;
   var time = 0, lastT = 0;
+  var bgReady = false, lastBgAt = -10, lastLightDrawn = -1;
 
   var BAUBLES = [
     { hi: '#ffb3b3', mid: '#e02434', dark: '#6a0a14', glow: '#ff6b6b' },
@@ -254,9 +255,9 @@
 
   function computeLayout(w, h) {
     var narrow = w < 700;
-    var H = Math.max(220, Math.min(h * 0.58, w * 1.10));
+    var H = Math.max(220, Math.min(h * 0.55, w * 1.10));
     var cx = w / 2;
-    var baseY = Math.min(h * 0.745, h - 150);
+    var baseY = Math.min(h * 0.765, h - 140);
     var L = {
       w: w, h: h, H: H, cx: cx, baseY: baseY,
       horizon: h * (narrow ? 0.725 : 0.70),
@@ -272,7 +273,7 @@
       topStar: { x: cx, y: baseY - H + H * 0.006, r: H * 0.072 }
     };
     var r = L.gift.red;
-    L.plaque = { x: r.x, y: r.bottom - r.bodyH * 0.5, w: r.w * 0.72, h: r.bodyH * 0.64 };
+    L.plaque = { x: r.x, y: r.bottom - r.bodyH * 0.5, w: r.w * 0.74, h: r.bodyH * 0.66 };
     return L;
   }
 
@@ -902,34 +903,54 @@
     return { canvas: cv, ctx: x };
   }
 
-  function buildDarkFrom(lit, dark) {
-    var pw = canvas.width, ph = canvas.height;
-    var c = dark.ctx;
-    c.save();
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.drawImage(lit.canvas, 0, 0);
-    c.globalCompositeOperation = 'source-atop';
-    c.fillStyle = 'rgba(4, 10, 30, 0.72)';
-    c.fillRect(0, 0, pw, ph);
-    c.fillStyle = 'rgba(30, 60, 120, 0.16)';
-    c.fillRect(0, 0, pw, ph);
-    c.restore();
-  }
-
   function prerender() {
     buildSceneData();
     layout.topStar = { x: layout.cx, y: layout.baseY - layout.H + layout.H * 0.006, r: layout.H * 0.072 };
-    var lit = makeLayer();
-    drawBaseLit(lit.ctx);
-    off.baseLit = lit;
-    var dark = makeLayer();
-    buildDarkFrom(lit, dark);
-    off.baseDark = dark;
+    var pw = canvas.width, ph = canvas.height, dpr = layout.dpr;
+    var base = makeLayer();
+    drawBaseLit(base.ctx);
     var glow = makeLayer();
     drawGlow(glow.ctx);
-    off.glowLit = glow;
+
+    // 불 켜진 장면 = 기본 장면 + 빛 레이어(screen)
+    var lit = makeLayer();
+    lit.ctx.save();
+    lit.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    lit.ctx.drawImage(base.canvas, 0, 0);
+    lit.ctx.globalCompositeOperation = 'screen';
+    lit.ctx.drawImage(glow.canvas, 0, 0);
+    lit.ctx.restore();
+    off.sceneLit = lit;
+
+    // 꺼진 장면 = 기본 장면을 밤빛으로 살짝 가라앉히고 빛은 아주 은은하게
+    var dark = makeLayer();
+    dark.ctx.save();
+    dark.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    dark.ctx.drawImage(base.canvas, 0, 0);
+    dark.ctx.globalCompositeOperation = 'source-atop';
+    dark.ctx.fillStyle = 'rgba(4, 10, 30, 0.60)';
+    dark.ctx.fillRect(0, 0, pw, ph);
+    dark.ctx.fillStyle = 'rgba(30, 60, 120, 0.20)';
+    dark.ctx.fillRect(0, 0, pw, ph);
+    dark.ctx.globalCompositeOperation = 'screen';
+    dark.ctx.globalAlpha = 0.16;
+    dark.ctx.drawImage(glow.canvas, 0, 0);
+    dark.ctx.restore();
+    off.sceneDark = dark;
+
+    off.bg = makeLayer();
+    skyGrad = off.bg.ctx.createLinearGradient(0, 0, 0, layout.horizon * 1.05);
+    skyGrad.addColorStop(0, '#030816');
+    skyGrad.addColorStop(0.35, '#06142f');
+    skyGrad.addColorStop(0.68, '#0b2550');
+    skyGrad.addColorStop(0.92, '#16407a');
+    skyGrad.addColorStop(1, '#1c4c86');
     off.auroraA = makeAurora(1);
     off.auroraB = makeAurora(2);
+    bgReady = false;
+    lastBgAt = -10;
+    lastLightDrawn = -1;
+    void dpr;
   }
 
   /* ───────────────────────────── 눈 & 불꽃 파티클 ───────────────────────────── */
@@ -939,7 +960,7 @@
 
   function initSnow() {
     var w = layout.w, h = layout.h;
-    var count = Math.round(clamp((w * h) / 11000, 48, 130) * (REDUCED ? 0.55 : 1));
+    var count = Math.round(clamp((w * h) / 15000, 40, 108) * (REDUCED ? 0.55 : 1));
     flakes = [];
     for (var i = 0; i < count; i++) {
       var d = 0.35 + Math.random() * 0.65;
@@ -974,9 +995,17 @@
     for (i = 0; i < flakes.length; i++) {
       f = flakes[i];
       var tw = 0.75 + 0.25 * Math.sin(time * 1.3 * f.sp + f.ph);
-      ctx.globalAlpha = f.a * tw;
-      var rr = f.r * 2.1;
-      ctx.drawImage(sp, f.x - rr, f.y - rr, rr * 2, rr * 2);
+      ctx.globalAlpha = 1;
+      if (f.r < 1.7) {
+        ctx.fillStyle = 'rgba(240,247,255,' + (f.a * tw).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, 6.283);
+        ctx.fill();
+      } else {
+        ctx.globalAlpha = f.a * tw;
+        var rr = f.r * 2.0;
+        ctx.drawImage(sp, f.x - rr, f.y - rr, rr * 2, rr * 2);
+      }
     }
     ctx.globalAlpha = 1;
   }
@@ -1072,38 +1101,38 @@
   /* ───────────────────────────── 프레임 그리기 ───────────────────────────── */
   function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
 
-  function drawAurora(t) {
+  function drawAurora(c, t) {
     var L = layout, w = L.w, hor = L.horizon;
-    ctx.save();
-    ctx.globalCompositeOperation = 'screen';
+    c.save();
+    c.globalCompositeOperation = 'screen';
     var ax = Math.sin(t * 0.11) * w * 0.012;
-    ctx.globalAlpha = 0.72;
-    ctx.drawImage(off.auroraA, ax, 0, w, hor * 1.08);
-    ctx.globalAlpha = 0.55;
-    ctx.drawImage(off.auroraB, -ax * 1.5 + w * 0.015, 0, w, hor * 1.03);
-    ctx.restore();
+    c.globalAlpha = 0.52;
+    c.drawImage(off.auroraA, ax, 0, w, hor * 1.08);
+    c.globalAlpha = 0.36;
+    c.drawImage(off.auroraB, -ax * 1.5 + w * 0.015, 0, w, hor * 1.03);
+    c.restore();
   }
 
-  function drawStars(t) {
+  function drawStars(c, t) {
     var i;
     var stars = sceneData.stars;
     for (i = 0; i < stars.length; i++) {
       var s = stars[i];
       var a = s.a * (0.55 + 0.45 * Math.sin(t * s.sp + s.ph));
-      ctx.fillStyle = 'rgba(222,236,255,' + a.toFixed(3) + ')';
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+      c.fillStyle = 'rgba(222,236,255,' + a.toFixed(3) + ')';
+      c.beginPath(); c.arc(s.x, s.y, s.r, 0, 6.283); c.fill();
     }
     var hs = sceneData.heroStars;
     for (i = 0; i < hs.length; i++) {
       var h = hs[i];
       var ha = 0.45 + 0.55 * Math.sin(t * h.sp + h.ph);
       if (ha < 0.06) ha = 0.06;
-      ctx.save();
-      ctx.globalAlpha = ha;
-      ctx.fillStyle = h.color;
-      starPath(ctx, h.x, h.y, h.r * (0.8 + 0.2 * ha), h.r * 0.22, 4, 0);
-      ctx.fill();
-      ctx.restore();
+      c.save();
+      c.globalAlpha = ha;
+      c.fillStyle = h.color;
+      starPath(c, h.x, h.y, h.r * (0.8 + 0.2 * ha), h.r * 0.22, 4, 0);
+      c.fill();
+      c.restore();
     }
   }
 
@@ -1141,17 +1170,19 @@
     var bulbs = sceneData.bulbs;
     var i;
     for (i = 0; i < bulbs.length; i++) {
+      if (i % 3 !== 0) continue;
       var b = bulbs[i];
       var fl = 0.5 + 0.5 * Math.sin(t * b.sp + b.ph);
-      var alpha = b.depthF * (0.16 + 0.84 * L2) * (0.35 + 0.65 * fl * fl);
-      if (alpha < 0.02) continue;
-      ctx.globalAlpha = alpha;
+      var alpha = b.depthF * (0.2 + 0.8 * L2) * (0.35 + 0.65 * fl * fl);
+      if (alpha < 0.03) continue;
+      ctx.globalAlpha = Math.min(1, alpha);
       var sp = getGlow(b.color);
       var rad = b.r * (6.5 + 3 * fl);
       ctx.drawImage(sp, b.x - rad, b.y - rad, rad * 2, rad * 2);
     }
     var orns = sceneData.ornaments;
     for (i = 0; i < orns.length; i++) {
+      if (i % 3 !== 0) continue;
       var o = orns[i];
       var g2 = Math.sin(t * 1.4 + o.ph);
       if (g2 < 0.55) continue;
@@ -1163,35 +1194,40 @@
     ctx.restore();
   }
 
+  /* 캐시용 배경 프레임: 하늘 + 오로라 + 별 + (꺼짐/켜짐) 장면 */
+  function renderBgFrame(t) {
+    var L = layout, w = L.w, h = L.h;
+    var c = off.bg.ctx;
+    c.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'source-over';
+    c.fillStyle = skyGrad;
+    c.fillRect(0, 0, w, h);
+    drawAurora(c, t);
+    drawStars(c, t);
+    c.drawImage(off.sceneDark.canvas, 0, 0, w, h);
+    var L2 = easeOutCubic(clamp(state.light, 0, 1));
+    if (L2 > 0.001) {
+      c.globalAlpha = L2;
+      c.drawImage(off.sceneLit.canvas, 0, 0, w, h);
+      c.globalAlpha = 1;
+    }
+    bgReady = true;
+    lastBgAt = t;
+    lastLightDrawn = state.light;
+  }
+
   function drawFrame(t, dt) {
     var L = layout, w = L.w, h = L.h;
     var dpr = L.dpr;
+    var L2 = easeOutCubic(clamp(state.light, 0, 1));
+    var needsBg = !bgReady || state.light !== lastLightDrawn || Math.abs(state.light - state.lightTarget) > 0.0005 || (t - lastBgAt) > 0.085;
+    if (needsBg) renderBgFrame(t);
+
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
-
-    // 하늘
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, w, h);
-    // 오로라
-    drawAurora(t);
-    // 별
-    drawStars(t);
-
-    // 장면(어두운 밤 → 불 켜짐 크로스페이드)
-    ctx.drawImage(off.baseDark.canvas, 0, 0, w, h);
-    var L2 = easeOutCubic(clamp(state.light, 0, 1));
-    if (L2 > 0.001) {
-      ctx.globalAlpha = L2;
-      ctx.drawImage(off.baseLit.canvas, 0, 0, w, h);
-      ctx.globalAlpha = 1;
-    }
-    // 빛 레이어
-    ctx.globalCompositeOperation = 'screen';
-    ctx.globalAlpha = 0.34 + 0.66 * L2;
-    ctx.drawImage(off.glowLit.canvas, 0, 0, w, h);
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(off.bg.canvas, 0, 0, w, h);
 
     // 반짝임
     drawTwinkles(t, L2);
@@ -1249,12 +1285,6 @@
     canvas.style.width = w + 'px';
     canvas.style.height = h + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    skyGrad = ctx.createLinearGradient(0, 0, 0, L.horizon * 1.05);
-    skyGrad.addColorStop(0, '#030816');
-    skyGrad.addColorStop(0.35, '#06142f');
-    skyGrad.addColorStop(0.68, '#0b2550');
-    skyGrad.addColorStop(0.92, '#16407a');
-    skyGrad.addColorStop(1, '#1c4c86');
     prerender();
     initSnow();
     positionDom();
