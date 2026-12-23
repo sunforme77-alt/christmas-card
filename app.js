@@ -316,9 +316,9 @@
     var cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
     var x = cv.getContext('2d');
     var g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(0.16, hexA(color, 0.85));
-    g.addColorStop(0.46, hexA(color, 0.36));
+    g.addColorStop(0, 'rgba(255,255,255,0.92)');
+    g.addColorStop(0.12, hexA(color, 0.75));
+    g.addColorStop(0.42, hexA(color, 0.28));
     g.addColorStop(1, hexA(color, 0));
     x.fillStyle = g; x.fillRect(0, 0, 64, 64);
     glowCache[color] = cv;
@@ -802,23 +802,23 @@
   function drawGlow(c) {
     var L = layout, H = L.H, cx = L.cx, baseY = L.baseY;
     var i;
-    drawSoftEllipse(c, cx, baseY - H * 0.28, H * 0.72, H * 0.62, '255,176,88', 0.12);
-    drawSoftEllipse(c, cx + H * 0.02, baseY + H * 0.06, H * 0.62, H * 0.15, '255,198,120', 0.42);
-    drawSoftEllipse(c, cx + H * 0.02, baseY + H * 0.055, H * 0.34, H * 0.085, '255,214,140', 0.35);
+    drawSoftEllipse(c, cx, baseY - H * 0.28, H * 0.72, H * 0.62, '255,176,88', 0.10);
+    drawSoftEllipse(c, cx + H * 0.02, baseY + H * 0.06, H * 0.62, H * 0.15, '255,198,120', 0.28);
+    drawSoftEllipse(c, cx + H * 0.02, baseY + H * 0.055, H * 0.34, H * 0.085, '255,214,140', 0.22);
 
     var ts = L.topStar;
-    drawSoftEllipse(c, ts.x, ts.y, ts.r * 3.1, ts.r * 3.1, '255,232,168', 0.75);
-    drawSoftEllipse(c, ts.x, ts.y, ts.r * 6.0, ts.r * 6.0, '255,204,110', 0.28);
+    drawSoftEllipse(c, ts.x, ts.y, ts.r * 2.3, ts.r * 2.3, '255,232,168', 0.55);
+    drawSoftEllipse(c, ts.x, ts.y, ts.r * 4.6, ts.r * 4.6, '255,204,110', 0.16);
 
     c.save();
     c.globalCompositeOperation = 'lighter';
-    var rayLen = ts.r * 3.6, rayW = ts.r * 0.26;
+    var rayLen = ts.r * 3.2, rayW = ts.r * 0.22;
     var rg = c.createLinearGradient(ts.x - rayLen, ts.y, ts.x + rayLen, ts.y);
-    rg.addColorStop(0, 'rgba(255,230,160,0)'); rg.addColorStop(0.5, 'rgba(255,244,205,0.85)'); rg.addColorStop(1, 'rgba(255,230,160,0)');
+    rg.addColorStop(0, 'rgba(255,230,160,0)'); rg.addColorStop(0.5, 'rgba(255,244,205,0.7)'); rg.addColorStop(1, 'rgba(255,230,160,0)');
     c.fillStyle = rg;
     c.beginPath(); c.moveTo(ts.x - rayLen, ts.y); c.lineTo(ts.x, ts.y - rayW); c.lineTo(ts.x + rayLen, ts.y); c.lineTo(ts.x, ts.y + rayW); c.closePath(); c.fill();
     var vg = c.createLinearGradient(ts.x, ts.y - rayLen * 1.15, ts.x, ts.y + rayLen * 1.15);
-    vg.addColorStop(0, 'rgba(255,230,160,0)'); vg.addColorStop(0.5, 'rgba(255,244,205,0.85)'); vg.addColorStop(1, 'rgba(255,230,160,0)');
+    vg.addColorStop(0, 'rgba(255,230,160,0)'); vg.addColorStop(0.5, 'rgba(255,244,205,0.7)'); vg.addColorStop(1, 'rgba(255,230,160,0)');
     c.fillStyle = vg;
     c.beginPath(); c.moveTo(ts.x, ts.y - rayLen * 1.15); c.lineTo(ts.x + rayW, ts.y); c.lineTo(ts.x, ts.y + rayLen * 1.15); c.lineTo(ts.x - rayW, ts.y); c.closePath(); c.fill();
     c.restore();
@@ -837,19 +837,19 @@
     for (i = 0; i < bulbs.length; i++) {
       var b = bulbs[i];
       var sp = getGlow(b.color);
-      var rad = b.r * 8.2;
-      c.globalAlpha = 0.78 * b.depthF;
+      var rad = b.r * 5.4;
+      c.globalAlpha = 0.55 * b.depthF;
       c.drawImage(sp, b.x - rad, b.y - rad, rad * 2, rad * 2);
       c.globalAlpha = 1;
-      c.fillStyle = 'rgba(255,255,255,0.85)';
-      c.beginPath(); c.arc(b.x, b.y, b.r * 0.62, 0, 6.283); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.82)';
+      c.beginPath(); c.arc(b.x, b.y, b.r * 0.5, 0, 6.283); c.fill();
     }
     var orns = sceneData.ornaments;
     for (i = 0; i < orns.length; i++) {
       var o = orns[i];
       var osp = getGlow(o.pal.glow);
-      var orad = o.r * 2.9;
-      c.globalAlpha = 0.5;
+      var orad = o.r * 2.0;
+      c.globalAlpha = 0.26;
       c.drawImage(osp, o.x - orad, o.y - orad, orad * 2, orad * 2);
       c.globalAlpha = 1;
     }
@@ -1146,8 +1146,8 @@
     var L = layout, H = L.H;
     var ts = L.topStar;
     var pulse = 0.5 + 0.5 * Math.sin(t * 2.1);
-    var R = ts.r * (3.4 + 0.5 * pulse);
-    var a = (0.32 + 0.38 * L2) * (0.75 + 0.25 * pulse);
+    var R = ts.r * (2.9 + 0.4 * pulse);
+    var a = (0.26 + 0.34 * L2) * (0.75 + 0.25 * pulse);
     var g = ctx.createRadialGradient(ts.x, ts.y, 0, ts.x, ts.y, R);
     g.addColorStop(0, 'rgba(255,240,190,' + a.toFixed(3) + ')');
     g.addColorStop(0.45, 'rgba(255,210,120,' + (a * 0.45).toFixed(3) + ')');
@@ -1157,9 +1157,9 @@
 
     if (L2 > 0.02) {
       ctx.save();
-      ctx.globalAlpha = clamp(L2 * (0.5 + 0.3 * Math.sin(t * 2.7)), 0, 1);
-      var rayLen = ts.r * (4.2 + 0.5 * Math.sin(t * 1.9));
-      var rayW = ts.r * 0.20;
+      ctx.globalAlpha = clamp(L2 * (0.45 + 0.25 * Math.sin(t * 2.7)), 0, 1);
+      var rayLen = ts.r * (3.8 + 0.4 * Math.sin(t * 1.9));
+      var rayW = ts.r * 0.18;
       var rg = ctx.createLinearGradient(ts.x - rayLen, ts.y, ts.x + rayLen, ts.y);
       rg.addColorStop(0, 'rgba(255,235,175,0)'); rg.addColorStop(0.5, 'rgba(250,246,215,0.9)'); rg.addColorStop(1, 'rgba(255,235,175,0)');
       ctx.fillStyle = rg;
@@ -1179,11 +1179,11 @@
       if (i % 3 !== 0) continue;
       var b = bulbs[i];
       var fl = 0.5 + 0.5 * Math.sin(t * b.sp + b.ph);
-      var alpha = b.depthF * (0.2 + 0.8 * L2) * (0.35 + 0.65 * fl * fl);
+      var alpha = b.depthF * (0.18 + 0.82 * L2) * (0.3 + 0.65 * fl * fl);
       if (alpha < 0.03) continue;
       ctx.globalAlpha = Math.min(1, alpha);
       var sp = getGlow(b.color);
-      var rad = b.r * (6.5 + 3 * fl);
+      var rad = b.r * (4.8 + 2.2 * fl);
       ctx.drawImage(sp, b.x - rad, b.y - rad, rad * 2, rad * 2);
     }
     var orns = sceneData.ornaments;
@@ -1194,7 +1194,7 @@
       if (g2 < 0.55) continue;
       ctx.globalAlpha = L2 * (g2 - 0.55) * 1.4;
       var osp = getGlow(o.pal.glow);
-      var orad = o.r * 2.4;
+      var orad = o.r * 2.0;
       ctx.drawImage(osp, o.x - orad, o.y - orad, orad * 2, orad * 2);
     }
     ctx.restore();
