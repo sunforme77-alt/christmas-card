@@ -442,6 +442,7 @@ body.opened .share-section { display: block; animation: shareIn 0.9s ease 0.15s 
   color: #b9cdf0;
   font-size: 0.95rem;
   line-height: 1.55;
+  text-wrap: balance;
 }
 .share-form { display: flex; gap: 8px; }
 .share-form input {
@@ -554,7 +555,7 @@ body.opened .share-section { display: block; animation: shareIn 0.9s ease 0.15s 
   text-decoration-color: rgba(159, 192, 255, 0.45);
 }
 .btn-link:hover { color: #cfe0ff; }
-.share-note { margin: 12px 0 0; text-align: center; font-size: 0.84rem; color: #8fa6d2; line-height: 1.55; }
+.share-note { margin: 12px 0 0; text-align: center; font-size: 0.84rem; color: #8fa6d2; line-height: 1.55; text-wrap: balance; }
 
 /* 하단 공유 유도 칩 */
 .share-cue {
