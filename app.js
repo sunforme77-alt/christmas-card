@@ -271,12 +271,12 @@
     red: { face1: '#e22f3c', face2: '#b51826', side: '#7c0f19', lid1: '#f0434f', lid2: '#c51e2b', ribbon: '#f6c64c', ribbonDark: '#c9932a' }
   };
   var FW_PALETTES = [
-    ['#fff6d0', '#ffe07a', '#ffc94d', '#ffb02e', '#ff9d3c'],   // gold
-    ['#fff0e0', '#ffc4a3', '#ff9bb8', '#ff7d9c', '#ffd6c2'],   // rose gold
-    ['#ffe0e4', '#ff7b8a', '#ff4d66', '#e02444', '#ffb3bd'],   // ruby
-    ['#dcfff2', '#7dffd0', '#3df0b0', '#18c896', '#b8ffe8'],   // emerald
-    ['#fffaf0', '#ffeccb', '#ffdca8', '#f5c27a', '#ffffff'],   // champagne
-    ['#e0edff', '#9cc4ff', '#6aa0ff', '#3f7ae6', '#cfe2ff']    // sapphire
+    ['#ffe27a', '#ffc94d', '#ffb02e', '#ff8f1a', '#fff1c2'],   // gold
+    ['#ffc4a3', '#ff9bb8', '#ff7d9c', '#ff6888', '#ffd6c2'],   // rose gold
+    ['#ff7b8a', '#ff4d66', '#e02444', '#c41230', '#ffb3bd'],   // ruby
+    ['#7dffd0', '#3df0b0', '#18c896', '#0ea87c', '#b8ffe8'],   // emerald
+    ['#ffeccb', '#ffdca8', '#f5c27a', '#e3a85a', '#fff7e6'],   // champagne
+    ['#9cc4ff', '#6aa0ff', '#3f7ae6', '#2c5fd0', '#cfe2ff']    // sapphire
   ];
   var CONFETTI_COLORS = ['#ffe38a', '#ffd05a', '#ffb347', '#fff3c9', '#ff6b7a', '#5fe0a8', '#ff9bb8'];
 
@@ -1513,7 +1513,7 @@
     if (particles.length > 1700) particles.splice(0, particles.length - 1700);
     rings.push({ x: x, y: y, age: 0, life: 0.8, r0: 4, r1: layout.H * 0.25 * power, color: hexRgbStr(pal[1]) });
     if (rings.length > 14) rings.splice(0, rings.length - 14);
-    flashes.push({ x: x, y: y, age: 0, life: 0.5, r: layout.H * 0.42 * power, color: hexRgbStr(pal[0]) });
+    flashes.push({ x: x, y: y, age: 0, life: 0.5, r: layout.H * 0.42 * power, color: hexRgbStr(pal[1]) });
     if (flashes.length > 10) flashes.splice(0, flashes.length - 10);
   }
   function spawnConfetti(count, opts) {
@@ -1640,7 +1640,7 @@
         ctx.stroke();
         ctx.globalAlpha = a;
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.8, p.size * 0.62), 0, 6.283); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.7, p.size * 0.5), 0, 6.283); ctx.fill();
       } else if (p.type === 1) {
         // 반짝이는 별가루
         var sg2 = getHueGlow(p.color);
@@ -1651,8 +1651,8 @@
         ctx.fillStyle = p.color;
         starPath(ctx, p.x, p.y, p.size * 2.1, p.size * 0.46, 4, p.rot);
         ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.42, 0, 6.283); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.34, 0, 6.283); ctx.fill();
       } else {
         // 눈꽃
         ctx.globalAlpha = a;
