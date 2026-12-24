@@ -780,7 +780,7 @@ body.opened .share-section { display: block; animation: shareIn 0.9s ease 0.15s 
   .share-form input { flex: 1 1 100%; }
   .btn-primary { flex: 1 1 100%; }
   .link-actions { flex-direction: column; }
-  .message { padding: 13px 14px 13px; width: 94vw; }
+  .message { padding: 13px 14px 13px; width: 92vw; }
   .msg-lead-line { font-size: clamp(0.84rem, 3.95vw, 0.96rem); }
   .msg-line { font-size: clamp(0.96rem, 4.3vw, 1.08rem); }
 }
