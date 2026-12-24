@@ -351,6 +351,21 @@
     glowCache[color] = cv;
     return cv;
   }
+  // 색을 하얗게 날리지 않고 색깔 그대로 빛나게 하는 글로우 (전구·불꽃용)
+  var hueGlowCache = {};
+  function getHueGlow(color) {
+    if (hueGlowCache[color]) return hueGlowCache[color];
+    var cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+    var x = cv.getContext('2d');
+    var g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, hexA(color, 0.95));
+    g.addColorStop(0.16, hexA(color, 0.80));
+    g.addColorStop(0.42, hexA(color, 0.34));
+    g.addColorStop(1, hexA(color, 0));
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    hueGlowCache[color] = cv;
+    return cv;
+  }
   var snowSprite = null;
   function getSnowSprite() {
     if (snowSprite) return snowSprite;
@@ -1113,19 +1128,19 @@
       c.globalAlpha = 1;
     }
 
-    // 전구: 색깔 있는 유리구슬 + 백열 코어
+    // 전구: 색깔 있는 유리구슬 + 작은 백열 코어
     var bulbs = sceneData.bulbs;
     for (i = 0; i < bulbs.length; i++) {
       var b = bulbs[i];
-      var sp = getGlow(b.color);
-      var rad = b.r * 4.2;
-      c.globalAlpha = 0.55 * b.depthF;
+      var sp = getHueGlow(b.color);
+      var rad = b.r * 4.4;
+      c.globalAlpha = 0.62 * b.depthF;
       c.drawImage(sp, b.x - rad, b.y - rad, rad * 2, rad * 2);
       c.globalAlpha = 1;
       c.fillStyle = b.color;
-      c.beginPath(); c.arc(b.x, b.y, b.r * 0.95, 0, 6.283); c.fill();
-      c.fillStyle = 'rgba(255,255,255,0.9)';
-      c.beginPath(); c.arc(b.x - b.r * 0.12, b.y - b.r * 0.15, b.r * 0.48, 0, 6.283); c.fill();
+      c.beginPath(); c.arc(b.x, b.y, b.r * 1.05, 0, 6.283); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.92)';
+      c.beginPath(); c.arc(b.x - b.r * 0.10, b.y - b.r * 0.12, b.r * 0.36, 0, 6.283); c.fill();
     }
     var orns = sceneData.ornaments;
     for (i = 0; i < orns.length; i++) {
@@ -1327,8 +1342,8 @@
       bokeh.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: 14 + Math.random() * 44,
-        a: 0.055 + Math.random() * 0.10,
+        r: 12 + Math.random() * 34,
+        a: 0.05 + Math.random() * 0.085,
         vy: -(3 + Math.random() * 10),
         vx: (Math.random() - 0.5) * 5,
         ph: Math.random() * 6.283,
@@ -1469,9 +1484,9 @@
     opts = opts || {};
     var pal = opts.pal || FW_PALETTES[(Math.random() * FW_PALETTES.length) | 0];
     var scale = Math.max(0.8, layout.H / 480);
-    var wFactor = layout.w < 700 ? 0.82 : 1;
+    var wFactor = layout.w < 700 ? 0.85 : 1;
     count = Math.round(count * (REDUCED ? 0.4 : 1) * wFactor);
-    var speedBase = (opts.speed || 250) * power * Math.min(1.25, scale) * (layout.w < 700 ? 0.78 : 1);
+    var speedBase = (opts.speed || 310) * power * Math.min(1.3, scale) * (layout.w < 700 ? 0.76 : 1);
     for (var i = 0; i < count; i++) {
       var ang = Math.random() * Math.PI * 2;
       var ring = Math.random() < 0.62;
@@ -1483,22 +1498,22 @@
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
         life: 0,
-        max: 0.95 + Math.random() * 1.1 + (type === 2 ? 0.55 : 0) + (type === 3 ? 0.7 : 0),
-        size: (1.3 + Math.random() * 2.1) * (type === 1 ? 1.9 : 1) * scale,
+        max: 1.25 + Math.random() * 1.15 + (type === 2 ? 0.5 : 0) + (type === 3 ? 0.7 : 0),
+        size: (1.7 + Math.random() * 2.3) * (type === 1 ? 1.8 : 1) * scale,
         color: pal[(Math.random() * pal.length) | 0],
         type: type,
         rot: Math.random() * 6.283,
         vr: (Math.random() - 0.5) * 5,
-        grav: type === 2 ? 46 : (type === 3 ? 60 : 92 + Math.random() * 60),
-        drag: type === 2 ? 1.25 : 1.65,
+        grav: type === 2 ? 42 : (type === 3 ? 56 : 78 + Math.random() * 54),
+        drag: type === 2 ? 1.15 : 1.5,
         sparkle: Math.random() < 0.42,
         sph: Math.random() * 6.283
       });
     }
-    if (particles.length > 1500) particles.splice(0, particles.length - 1500);
-    rings.push({ x: x, y: y, age: 0, life: 0.75, r0: 4, r1: layout.H * 0.22 * power, color: hexRgbStr(pal[1]) });
+    if (particles.length > 1700) particles.splice(0, particles.length - 1700);
+    rings.push({ x: x, y: y, age: 0, life: 0.8, r0: 4, r1: layout.H * 0.25 * power, color: hexRgbStr(pal[1]) });
     if (rings.length > 14) rings.splice(0, rings.length - 14);
-    flashes.push({ x: x, y: y, age: 0, life: 0.42, r: layout.H * 0.34 * power, color: hexRgbStr(pal[0]) });
+    flashes.push({ x: x, y: y, age: 0, life: 0.5, r: layout.H * 0.42 * power, color: hexRgbStr(pal[0]) });
     if (flashes.length > 10) flashes.splice(0, flashes.length - 10);
   }
   function spawnConfetti(count, opts) {
@@ -1595,7 +1610,8 @@
     for (i = 0; i < particles.length; i++) {
       var p = particles[i];
       var f = p.life / p.max;
-      var a = Math.pow(1 - f, 1.15);
+      // 처음 55% 동안은 밝게 타오르고 그 뒤에 서서히 사라짐
+      var a = f < 0.55 ? 1 : Math.pow(Math.max(0, (1 - f) / 0.45), 1.15);
       if (p.sparkle) a *= 0.45 + 0.55 * Math.abs(Math.sin(p.life * 26 + p.sph));
       if (a < 0.02) continue;
       if (p.type === 3) {
@@ -1605,45 +1621,53 @@
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
         ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size * 1.15, -p.size * 0.55, p.size * 2.3, p.size * 1.1);
+        ctx.fillRect(-p.size * 1.1, -p.size * 0.55, p.size * 2.2, p.size * 1.1);
         ctx.restore();
         continue;
       }
       if (p.type === 0) {
-        // 유성 꼬리를 그리는 불꽃 가루
-        ctx.globalAlpha = a * 0.9;
+        // 꼬리를 그리는 불꽃 가루
+        var hg = getHueGlow(p.color);
+        var hr = p.size * 3.4;
+        ctx.globalAlpha = a * 0.55;
+        ctx.drawImage(hg, p.x - hr, p.y - hr, hr * 2, hr * 2);
+        ctx.globalAlpha = a * 0.95;
         ctx.strokeStyle = p.color;
-        ctx.lineWidth = Math.max(0.9, p.size * 0.9);
+        ctx.lineWidth = Math.max(1.2, p.size * 1.05);
         ctx.beginPath();
-        ctx.moveTo(p.x - p.vx * 0.042, p.y - p.vy * 0.042);
+        ctx.moveTo(p.x - p.vx * 0.062, p.y - p.vy * 0.062);
         ctx.lineTo(p.x, p.y);
         ctx.stroke();
         ctx.globalAlpha = a;
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.6, p.size * 0.55), 0, 6.283); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.8, p.size * 0.62), 0, 6.283); ctx.fill();
       } else if (p.type === 1) {
         // 반짝이는 별가루
+        var sg2 = getHueGlow(p.color);
+        var sr = p.size * 4.2;
+        ctx.globalAlpha = a * 0.55;
+        ctx.drawImage(sg2, p.x - sr, p.y - sr, sr * 2, sr * 2);
         ctx.globalAlpha = a;
         ctx.fillStyle = p.color;
-        starPath(ctx, p.x, p.y, p.size * 1.8, p.size * 0.42, 4, p.rot);
+        starPath(ctx, p.x, p.y, p.size * 2.1, p.size * 0.46, 4, p.rot);
         ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.75)';
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.35, 0, 6.283); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.42, 0, 6.283); ctx.fill();
       } else {
         // 눈꽃
         ctx.globalAlpha = a;
         ctx.strokeStyle = p.color;
-        ctx.lineWidth = Math.max(0.8, p.size * 0.38);
+        ctx.lineWidth = Math.max(1, p.size * 0.5);
         for (var s = 0; s < 3; s++) {
           var wa = p.rot + s * Math.PI / 3;
           var c0 = Math.cos(wa), s0 = Math.sin(wa);
           ctx.beginPath();
-          ctx.moveTo(p.x - c0 * p.size * 1.6, p.y - s0 * p.size * 1.6);
-          ctx.lineTo(p.x + c0 * p.size * 1.6, p.y + s0 * p.size * 1.6);
+          ctx.moveTo(p.x - c0 * p.size * 2.0, p.y - s0 * p.size * 2.0);
+          ctx.lineTo(p.x + c0 * p.size * 2.0, p.y + s0 * p.size * 2.0);
           ctx.stroke();
         }
-        ctx.fillStyle = 'rgba(255,255,255,0.85)';
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.42, 0, 6.283); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.5, 0, 6.283); ctx.fill();
       }
     }
     ctx.restore();
@@ -1795,8 +1819,8 @@
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     var fa = clamp((0.30 + 0.60 * L2) * (0.72 + 0.28 * Math.sin(t * 2.7)) * bMul, 0, 1);
-    var len1 = ts.r * (5.0 + 0.7 * Math.sin(t * 1.9)) * (1 + boost * 0.25);
-    var len2 = ts.r * (6.0 + 0.8 * Math.sin(t * 1.6 + 0.8)) * (1 + boost * 0.25);
+    var len1 = ts.r * (4.6 + 0.6 * Math.sin(t * 1.9)) * (1 + boost * 0.22);
+    var len2 = ts.r * (5.2 + 0.7 * Math.sin(t * 1.6 + 0.8)) * (1 + boost * 0.22);
     ctx.globalAlpha = fa;
     flareRay(ctx, ts.x, ts.y, len1, ts.r * 0.16, 0, 'rgba(255,235,175,0.85)');
     flareRay(ctx, ts.x, ts.y, len2, ts.r * 0.17, Math.PI / 2, 'rgba(255,235,175,0.85)');
@@ -1829,19 +1853,23 @@
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     var bulbs = sceneData.bulbs;
-    var bright = (1 - 0.72 * (1 - L2)) * (1 + boost * 0.75);
+    var bright = (1 - 0.72 * (1 - L2)) * (1 + boost * 0.55);
     for (i = 0; i < bulbs.length; i++) {
       var b = bulbs[i];
       var wave = 0.5 + 0.5 * Math.sin(t * b.sp + b.ph);
       var rhythm = 0.5 + 0.5 * Math.sin(t * 2.35 - b.group * 1.26 + (b.group % 2) * 0.6);
       var fl2 = 0.55 * wave + 0.45 * rhythm;
       fl2 = fl2 * fl2;
-      var alpha = b.depthF * bright * (0.16 + 0.86 * fl2);
+      var alpha = b.depthF * bright * (0.14 + 0.80 * fl2);
       if (alpha < 0.025) continue;
       ctx.globalAlpha = Math.min(1, alpha);
-      var sp = getGlow(b.color);
-      var rad = b.r * (5.2 + 3.4 * fl2);
+      var sp = getHueGlow(b.color);
+      var rad = b.r * (5.0 + 3.6 * fl2);
       ctx.drawImage(sp, b.x - rad, b.y - rad, rad * 2, rad * 2);
+      // 색깔 있는 코어 (불빛 색이 뚜렷하게)
+      ctx.globalAlpha = Math.min(1, alpha * 1.15);
+      ctx.fillStyle = b.color;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (0.8 + 0.3 * fl2), 0, 6.283); ctx.fill();
       if (fl2 > 0.72) {
         ctx.globalAlpha = Math.min(1, alpha) * (fl2 - 0.72) * 2.4;
         ctx.strokeStyle = b.color;
@@ -1955,7 +1983,7 @@
     if (state.flash > 0.01) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = state.flash * 0.5;
+      ctx.globalAlpha = state.flash * 0.42;
       var fx = L.cx, fy = L.topStar.y + L.H * 0.28, fr = L.H * 0.95;
       var fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, fr);
       fg.addColorStop(0, 'rgba(255,238,196,1)');
@@ -2020,11 +2048,6 @@
     canvas.style.width = w + 'px';
     canvas.style.height = h + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    particles = [];
-    rings = [];
-    flashes = [];
-    confetti = [];
-    clearFwTimers();
     prerender();
     initSnow();
     positionDom();
@@ -2046,7 +2069,7 @@
   }
   function fireworkSpots() {
     var w = layout.w;
-    if (w >= 1100) return [[0.36, 0.30], [0.66, 0.20], [0.52, 0.11], [0.82, 0.38], [0.62, 0.44], [0.42, 0.48], [0.90, 0.50]];
+    if (w >= 1100) return [[0.70, 0.24], [0.86, 0.34], [0.80, 0.14], [0.60, 0.17], [0.92, 0.48], [0.40, 0.22], [0.54, 0.10]];
     if (w >= 700) return [[0.14, 0.32], [0.86, 0.30], [0.20, 0.54], [0.80, 0.52], [0.50, 0.09], [0.12, 0.60], [0.88, 0.58]];
     return [[0.10, 0.46], [0.90, 0.44], [0.13, 0.60], [0.87, 0.58], [0.08, 0.28], [0.92, 0.26], [0.18, 0.68]];
   }
@@ -2056,23 +2079,23 @@
     var hor = L.horizon;
     var spots = fireworkSpots();
     var order = big ? [0, 1, 2, 3, 4, 5, 6] : [1, 0, 2, 3, 4];
-    var gap = big ? 235 : 190;
+    var gap = big ? 215 : 200;
     var maxN = big ? 7 : 5;
     for (var i = 0; i < maxN; i++) {
       (function (n) {
         var sp = spots[order[n]] || spots[0];
         var x = L.w * sp[0] + (Math.random() - 0.5) * L.w * 0.04;
         var y = Math.min(hor * 0.94, hor * sp[1] + (Math.random() - 0.5) * hor * 0.05);
-        var mid = (L.w < 700) ? 0.78 : 0.9;
+        var mid = (L.w < 700) ? 0.82 : 0.95;
         scheduleFw(function () {
           if (!layout.H) return;
-          spawnBurst(x, y, 58 + Math.random() * 34, (0.82 + Math.random() * 0.3) * mid, { pal: FW_PALETTES[(n + (big ? 0 : 2)) % FW_PALETTES.length] });
+          spawnBurst(x, y, 66 + Math.random() * 36, (0.86 + Math.random() * 0.28) * mid, { pal: FW_PALETTES[(n + (big ? 0 : 2)) % FW_PALETTES.length] });
           if (n === 2 || n === 5) {
             scheduleFw(function () {
-              spawnBurst(x + (Math.random() - 0.5) * 60, y - L.H * 0.08, 34, mid * 0.72, { pal: FW_PALETTES[(n + 3) % FW_PALETTES.length] });
-            }, 140);
+              spawnBurst(x + (Math.random() - 0.5) * 60, y - L.H * 0.08, 40, mid * 0.76, { pal: FW_PALETTES[(n + 3) % FW_PALETTES.length] });
+            }, 150);
           }
-        }, 120 + n * gap + Math.random() * 90);
+        }, 80 + n * gap + Math.random() * 80);
       })(i);
     }
   }
