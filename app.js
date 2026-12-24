@@ -86,7 +86,7 @@
     message: $('message'), msgTitle: $('msgTitle'), msgName: $('msgName'), fromLine: $('fromLine'),
     hint: $('hint'), starBtn: $('starBtn'),
     giftLabel: $('giftLabel'), giftTitle: $('giftTitle'), giftName: $('giftName'),
-    soundBtn: $('soundBtn'), soundIcon: $('soundIcon'),
+    soundBtn: $('soundBtn'), soundIcon: $('soundIcon'), carol: $('carolAudio'),
     shareSection: $('share'), shareForm: $('shareForm'), nameInput: $('nameInput'), createBtn: $('createBtn'),
     shareLink: $('shareLink'), copyBtn: $('copyBtn'), shareBtn: $('shareBtn'), linkBox: $('linkBox'),
     previewBtn: $('previewBtn'), shareCue: $('shareCue'), toast: $('toast')
@@ -227,8 +227,72 @@
   }
   function updateSoundUI() {
     els.soundBtn.setAttribute('aria-pressed', state.soundOn ? 'true' : 'false');
-    els.soundBtn.setAttribute('aria-label', state.soundOn ? '효과음 끄기' : '효과음 켜기');
+    els.soundBtn.setAttribute('aria-label', state.soundOn ? '음악 끄기' : '음악 켜기');
     els.soundIcon.textContent = state.soundOn ? '🔊' : '🔇';
+  }
+
+  /* ───────────────────────────── 배경 캐롤 (carol.mp3, 반복 재생) ───────────────────────────── */
+  var CAROL_VOLUME = 0.62;
+  var carol = { el: els.carol || null, failed: false, started: false, fadeTimer: null };
+
+  function carolNow() {
+    return (window.performance && window.performance.now) ? window.performance.now() : Date.now();
+  }
+  function carolFadeTo(target, ms) {
+    var el = carol.el;
+    if (!el) return;
+    if (carol.fadeTimer) { clearInterval(carol.fadeTimer); carol.fadeTimer = null; }
+    var from = el.volume;
+    if (!ms || ms <= 0) {
+      try { el.volume = target; } catch (e) {}
+      return;
+    }
+    var t0 = carolNow();
+    carol.fadeTimer = setInterval(function () {
+      var k = Math.min(1, (carolNow() - t0) / ms);
+      try { el.volume = clamp(from + (target - from) * k, 0, 1); } catch (e) {}
+      if (k >= 1) { clearInterval(carol.fadeTimer); carol.fadeTimer = null; }
+    }, 40);
+  }
+  function startCarol(isFirst) {
+    var el = carol.el;
+    if (!el || carol.failed) return false;
+    if (!state.soundOn) return true; // 사용자가 꺼 둔 상태
+    try {
+      if (el.error) { carol.failed = true; return false; }
+      el.loop = true;
+      if (!el.paused) { carolFadeTo(CAROL_VOLUME, 400); return true; }
+      try { el.volume = 0; } catch (e0) {}
+      var p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          carol.started = true;
+          carolFadeTo(CAROL_VOLUME, 900);
+        }, function () {
+          // 자동재생이 막혔을 때: 첫 열림이면 오르골 징글로 대체
+          if (isFirst) playJingle();
+        });
+      } else {
+        carol.started = true;
+        carolFadeTo(CAROL_VOLUME, 900);
+      }
+      return true;
+    } catch (e) {
+      carol.failed = true;
+      return false;
+    }
+  }
+  function stopCarol() {
+    var el = carol.el;
+    if (!el) return;
+    if (carol.fadeTimer) { clearInterval(carol.fadeTimer); carol.fadeTimer = null; }
+    try { el.pause(); } catch (e) {}
+  }
+  function initCarol() {
+    if (!carol.el) return;
+    carol.el.loop = true;
+    try { carol.el.volume = 0; } catch (e) {}
+    carol.el.addEventListener('error', function () { carol.failed = true; });
   }
   function loadSoundPref() {
     try {
@@ -2137,7 +2201,7 @@
       els.message.setAttribute('aria-hidden', 'false');
       els.starBtn.setAttribute('aria-label', '별을 다시 눌러 불꽃놀이 보기');
       doBurstWaves(false);
-      playJingle();
+      if (!startCarol(true)) playJingle();
       playFireworksCrackle();
       setTimeout(function () {
         els.shareCue.classList.add('show');
@@ -2203,7 +2267,12 @@
     state.soundOn = !state.soundOn;
     saveSoundPref();
     updateSoundUI();
-    if (state.soundOn) { ensureAudio(); bell(880, 0, 0.5, 0.07); bell(1174.7, 0.07, 0.5, 0.05); }
+    if (state.soundOn) {
+      // 꺼져 있던 캐롤을 이어서(처음이면 처음부터) 부드럽게 재생
+      if (!startCarol(false)) { ensureAudio(); bell(880, 0, 0.5, 0.07); bell(1174.7, 0.07, 0.5, 0.05); }
+    } else {
+      stopCarol();
+    }
   });
 
   els.shareForm.addEventListener('submit', function (ev) {
@@ -2292,6 +2361,7 @@
   function init() {
     loadSoundPref();
     updateSoundUI();
+    initCarol();
     applyName(nameFromUrl());
     resize();
     if (window.ResizeObserver) {
