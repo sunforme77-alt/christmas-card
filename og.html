@@ -14,31 +14,50 @@
   body.og .star-btn { pointer-events: none; }
   .og-frame::before {
     content: ""; position: absolute; inset: 0; z-index: 10; pointer-events: none;
-    background: linear-gradient(90deg, rgba(3, 8, 22, 0.82) 0%, rgba(3, 8, 22, 0.52) 34%, rgba(3, 8, 22, 0) 58%);
+    background: linear-gradient(90deg, rgba(3, 8, 22, 0.84) 0%, rgba(3, 8, 22, 0.56) 32%, rgba(3, 8, 22, 0) 56%);
   }
-  .og-copy { position: absolute; z-index: 20; left: 66px; top: 92px; width: 580px; }
-  .og-title { margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1.16; letter-spacing: -0.01em; }
+  .og-glow {
+    position: absolute; z-index: 11; pointer-events: none; left: -140px; top: -120px; width: 820px; height: 560px;
+    background: radial-gradient(closest-side, rgba(255, 196, 110, 0.16), rgba(255, 150, 140, 0.06) 55%, rgba(255, 150, 140, 0) 100%);
+  }
+  .og-copy { position: absolute; z-index: 20; left: 66px; top: 72px; width: 590px; }
+  .og-title { margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1.14; letter-spacing: -0.01em; }
   .og-title span { display: block; white-space: nowrap; }
   .og-gold {
     background: linear-gradient(180deg, #fffbe0 0%, #ffe98f 32%, #ffd257 60%, #f0a728 84%, #dd8b1c 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 2px 2px rgba(70, 30, 0, 0.6)) drop-shadow(0 0 18px rgba(255, 190, 80, 0.4));
   }
-  .og-title .l1 { font-size: 46px; }
-  .og-title .l2 { font-size: 78px; margin-top: 2px; }
+  .og-title .l1 { font-size: 42px; }
+  .og-title .l2 { font-size: 80px; margin-top: 2px; }
   .og-sub {
-    margin: 22px 0 0; font-family: var(--font-ui); font-size: 25px; line-height: 1.52; font-weight: 600;
-    color: #e2ecff; text-shadow: 0 2px 8px rgba(2, 6, 20, 0.8);
+    margin: 20px 0 0; font-family: var(--font-ui); font-size: 26px; line-height: 1.5; font-weight: 600;
+    color: #f4ecd8; text-shadow: 0 2px 8px rgba(2, 6, 20, 0.8), 0 0 14px rgba(255, 200, 120, 0.18);
   }
+  .og-sub .gold-line {
+    display: block; width: 100%;
+    background: linear-gradient(180deg, #fffdf0 0%, #fff0b8 45%, #ffd377 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(2, 6, 20, 0.7)) drop-shadow(0 0 12px rgba(255, 190, 80, 0.32));
+  }
+  .og-div {
+    display: flex; align-items: center; gap: 10px; width: 470px; margin: 15px 0 13px;
+  }
+  .og-div::before, .og-div::after {
+    content: ""; flex: 1; height: 1.5px;
+    background: linear-gradient(90deg, rgba(255, 226, 150, 0), rgba(255, 230, 165, 0.85), rgba(255, 246, 220, 0.95));
+  }
+  .og-div::after { transform: scaleX(-1); }
+  .og-div i { width: 8px; height: 8px; transform: rotate(45deg); border-radius: 2px; background: linear-gradient(135deg, #fffbe0, #ffcf5c); box-shadow: 0 0 12px rgba(255, 205, 100, 0.95); }
   .og-chip {
-    display: inline-block; margin: 26px 0 0; padding: 12px 24px; border-radius: 999px;
+    display: inline-block; margin: 0; padding: 10px 24px; border-radius: 999px;
     border: 1.5px solid rgba(255, 214, 120, 0.8); background: rgba(10, 22, 56, 0.62);
-    color: #ffeab5; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
-    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 190, 80, 0.14);
+    color: #ffeab5; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 190, 80, 0.16);
   }
-  .og-from { margin: 28px 0 0; font-family: var(--font-display); display: flex; align-items: baseline; gap: 8px; }
-  .og-from .fw { font-style: italic; font-size: 24px; color: rgba(255, 225, 160, 0.9); }
-  .og-from .fn { font-size: 46px; font-weight: 700; }
+  .og-from { margin: 18px 0 0; font-family: var(--font-display); display: flex; align-items: baseline; gap: 8px; }
+  .og-from .fw { font-style: italic; font-size: 25px; color: rgba(255, 225, 160, 0.9); }
+  .og-from .fn { font-size: 48px; font-weight: 700; }
 </style>
 </head>
 <body class="og">
@@ -51,8 +70,11 @@
     </header>
     <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="효과음 끄기"><span id="soundIcon">🔊</span></button>
     <section class="message" id="message" aria-hidden="true">
-      <div class="msg-deco">✦ ❄ ✦</div>
+      <div class="msg-deco" aria-hidden="true"><span class="deco-line"></span><span class="deco-star">✦ ❄ ✦</span><span class="deco-line"></span></div>
       <h1 class="msg-title" id="msgTitle" tabindex="-1">메리 크리스마스!</h1>
+      <p class="msg-lead-line l0a">2026년이 이제 7일이 남았네요.</p>
+      <p class="msg-lead-line l0b">잘 마무리 하시고 뜻깊은 연말 보내세요.</p>
+      <div class="msg-divider" aria-hidden="true"><span class="div-dot"></span></div>
       <p class="msg-line l1">메리 크리스마스~♡</p>
       <p class="msg-line l2">행복한 성탄절 되세요.</p>
       <p class="msg-from"><span class="from-inner" id="fromLine"><span class="from-word">from</span> <span class="from-name" id="msgName">구종희</span></span></p>
@@ -76,10 +98,15 @@
     </div>
   </section>
 
+  <div class="og-glow"></div>
   <div class="og-copy">
     <h1 class="og-title"><span class="l1 og-gold">크리스마스 깜짝 선물이</span><span class="l2 og-gold">도착했어요 🎄</span></h1>
-    <p class="og-sub">별을 눌러 따뜻한 성탄 메시지를<br>확인해 보세요!</p>
-    <p class="og-chip">메리 크리스마스~♡ 행복한 성탄절 되세요.</p>
+    <p class="og-sub">
+      <span class="gold-line">2026년이 이제 7일이 남았네요.</span>
+      잘 마무리 하시고 뜻깊은 연말 보내세요.
+    </p>
+    <div class="og-div"><i></i></div>
+    <p class="og-chip">✦ 메리 크리스마스~♡ 행복한 성탄절 되세요. ✦</p>
     <p class="og-from"><span class="fw">from</span> <span class="fn og-gold">구종희</span></p>
   </div>
 </div>
@@ -100,7 +127,7 @@
     setTimeout(function () {
       var b = document.getElementById('starBtn');
       if (b) b.click();
-    }, 350);
+    }, 300);
   });
 </script>
 </body>

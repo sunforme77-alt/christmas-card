@@ -11,6 +11,7 @@
   --gold-2: #ffe58f;
   --gold-3: #ffc94d;
   --gold-4: #eda12a;
+  --rose-gold: #ffb48f;
 }
 
 * { box-sizing: border-box; }
@@ -133,57 +134,139 @@ button { font-family: inherit; }
 .sound-btn[aria-pressed="false"] { opacity: 0.72; }
 .sound-btn:focus-visible { outline: 2px solid rgba(255, 225, 140, 0.9); outline-offset: 2px; }
 
-/* 메시지 카드 (별을 누르면 나타남) */
+/* ───────── 메시지 카드 (별을 누르면 나타남) ───────── */
 .message {
   position: absolute;
   z-index: 5;
   left: 50%;
-  top: 41%;
-  width: min(88vw, 440px);
-  padding: 20px 22px 18px;
+  top: calc(var(--safe-top) + 88px);
+  width: min(92vw, 440px);
+  padding: 15px 18px 15px;
   text-align: center;
   border-radius: 28px;
-  background: linear-gradient(165deg, rgba(22, 38, 88, 0.78) 0%, rgba(9, 17, 44, 0.86) 100%);
-  border: 1px solid rgba(255, 220, 140, 0.4);
-  box-shadow: 0 18px 60px rgba(0, 4, 16, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 0 70px rgba(255, 190, 90, 0.14) inset;
-  -webkit-backdrop-filter: blur(9px) saturate(1.15);
-  backdrop-filter: blur(9px) saturate(1.15);
-  transform: translate(-50%, -50%) scale(0.94);
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(168deg, rgba(16, 31, 74, 0.72) 0%, rgba(9, 17, 46, 0.84) 52%, rgba(5, 10, 30, 0.90) 100%) padding-box,
+    linear-gradient(135deg, rgba(255, 246, 206, 0.96) 0%, rgba(255, 202, 98, 0.55) 20%, rgba(255, 240, 186, 0.92) 48%, rgba(228, 150, 62, 0.55) 76%, rgba(255, 238, 180, 0.96) 100%) border-box;
+  box-shadow:
+    0 20px 60px rgba(0, 3, 14, 0.62),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+    0 0 80px rgba(255, 190, 90, 0.16) inset,
+    0 0 36px rgba(255, 200, 110, 0.22);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  backdrop-filter: blur(12px) saturate(1.25);
+  transform: translate(-50%, 0) scale(0.94);
+  transform-origin: 50% 0%;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  overflow: hidden;
   transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.2, 0.85, 0.3, 1), visibility 0s linear 0.9s;
+}
+/* 안쪽 금빛 이중 테두리 헤어라인 */
+.message::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  z-index: 1;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 225, 155, 0.30);
+  box-shadow: 0 0 12px rgba(255, 210, 120, 0.18) inset;
+  pointer-events: none;
+}
+/* 카드를 가로지르는 은은한 시머(빛 흐름) */
+.message::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 46%;
+  pointer-events: none;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 240, 200, 0.07) 28%, rgba(255, 250, 235, 0.30) 50%, rgba(255, 240, 200, 0.07) 72%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-170%) skewX(-14deg);
+  opacity: 0;
+  animation: cardShimmer 5.6s ease-in-out infinite;
+}
+@keyframes cardShimmer {
+  0%, 56% { transform: translateX(-170%) skewX(-14deg); opacity: 0; }
+  60% { opacity: 1; }
+  92% { transform: translateX(340%) skewX(-14deg); opacity: 1; }
+  100% { transform: translateX(340%) skewX(-14deg); opacity: 0; }
 }
 body.opened .message {
   opacity: 1;
   visibility: visible;
-  transform: translate(-50%, -50%) scale(1);
-  transition: opacity 0.9s ease 0.1s, transform 1s cubic-bezier(0.2, 0.85, 0.3, 1) 0.1s, visibility 0s;
+  transform: translate(-50%, 0) scale(1);
+  transition: opacity 0.9s ease 0.05s, transform 1s cubic-bezier(0.2, 0.85, 0.3, 1) 0.05s, visibility 0s;
 }
-.message > * {
+.message > *:not(.msg-corner) {
+  position: relative;
+  z-index: 2;
   opacity: 0;
   transform: translateY(12px);
   transition: opacity 0.7s ease, transform 0.7s ease;
 }
-body.opened .message > * { opacity: 1; transform: none; }
-body.opened .message > .msg-deco { transition-delay: 0.4s; }
-body.opened .message > .msg-title { transition-delay: 0.55s; }
-body.opened .message > .l1 { transition-delay: 0.78s; }
-body.opened .message > .l2 { transition-delay: 0.95s; }
-body.opened .message > .msg-from { transition-delay: 1.12s; }
+body.opened .message > *:not(.msg-corner) { opacity: 1; transform: none; }
+body.opened .message > .msg-deco { transition-delay: 0.35s; }
+body.opened .message > .msg-title { transition-delay: 0.48s; }
+body.opened .message > .l0a { transition-delay: 0.66s; }
+body.opened .message > .l0b { transition-delay: 0.80s; }
+body.opened .message > .msg-divider { transition-delay: 0.94s; }
+body.opened .message > .l1 { transition-delay: 1.04s; }
+body.opened .message > .l2 { transition-delay: 1.16s; }
+body.opened .message > .msg-from { transition-delay: 1.30s; }
+
+/* 모서리 황금빛 스파클 / 눈꽃 장식 */
+.msg-corner {
+  position: absolute;
+  z-index: 3;
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(255, 232, 165, 0.95);
+  text-shadow: 0 0 8px rgba(255, 210, 120, 0.9), 0 0 16px rgba(255, 180, 80, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.msg-corner.tl { top: 9px; left: 11px; }
+.msg-corner.tr { top: 9px; right: 11px; }
+.msg-corner.bl { bottom: 9px; left: 11px; }
+.msg-corner.br { bottom: 9px; right: 11px; }
+body.opened .msg-corner { animation: cornerTwinkle 2.8s ease-in-out infinite; }
+body.opened .msg-corner.tr { animation-delay: 0.7s; }
+body.opened .msg-corner.bl { animation-delay: 1.4s; }
+body.opened .msg-corner.br { animation-delay: 2.1s; }
+@keyframes cornerTwinkle {
+  0%, 100% { opacity: 0.5; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
 
 .msg-deco {
-  font-size: 12px;
-  letter-spacing: 6px;
-  color: rgba(255, 225, 150, 0.85);
-  margin-bottom: 2px;
-  padding-left: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: rgba(255, 228, 155, 0.9);
+  margin-bottom: 3px;
 }
+.deco-star { display: inline-block; padding-left: 3px; text-shadow: 0 0 10px rgba(255, 200, 100, 0.85); }
+.deco-line {
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 220, 140, 0), rgba(255, 225, 150, 0.85));
+}
+.deco-line:last-child { transform: scaleX(-1); }
+
 .msg-title {
-  margin: 2px 0 10px;
+  margin: 1px 0 5px;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.85rem, 6.4vw, 2.5rem);
+  font-size: clamp(1.85rem, 6vw, 2.4rem);
   line-height: 1.16;
   letter-spacing: 0.01em;
   background: linear-gradient(180deg, #fffbe2 0%, #ffe790 40%, #ffc94d 70%, #e9991f 100%);
@@ -191,22 +274,81 @@ body.opened .message > .msg-from { transition-delay: 1.12s; }
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 14px rgba(255, 190, 80, 0.4));
+  filter: drop-shadow(0 0 14px rgba(255, 190, 80, 0.42)) drop-shadow(0 2px 2px rgba(70, 30, 0, 0.35));
   white-space: nowrap;
 }
 .msg-title:focus { outline: none; }
-.msg-line {
-  margin: 4px 0;
-  font-size: clamp(1.02rem, 2.9vw, 1.22rem);
+
+/* 새로 추가된 연말 인사 (금빛 + 아이보리 강조) */
+.msg-lead-line {
+  margin: 1px 0;
+  padding: 0 2px;
+  font-size: clamp(0.9rem, 4.1vw, 1.04rem);
   font-weight: 600;
-  color: #f4f7ff;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  white-space: normal;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+.msg-lead-line.l0a {
+  font-weight: 700;
+  background: linear-gradient(180deg, #fffdf0 0%, #fff0b8 45%, #ffd377 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(255, 190, 80, 0.38));
+}
+.msg-lead-line.l0b {
+  color: #f6f2e6;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 220, 160, 0.22);
+}
+
+.msg-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 76%;
+  height: 10px;
+  margin: 7px auto 5px;
+}
+.msg-divider::before,
+.msg-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 226, 150, 0), rgba(255, 230, 165, 0.85), rgba(255, 246, 220, 0.92));
+}
+.msg-divider::after { transform: scaleX(-1); }
+.div-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  transform: rotate(45deg);
+  border-radius: 1.5px;
+  background: linear-gradient(135deg, #fffbe0, #ffcf5c);
+  box-shadow: 0 0 10px rgba(255, 205, 100, 0.9);
+}
+
+.msg-line {
+  margin: 2px 0;
+  font-size: clamp(1.02rem, 4.3vw, 1.2rem);
+  font-weight: 700;
+  color: #f4f8ff;
   letter-spacing: 0.01em;
   line-height: 1.5;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
   white-space: nowrap;
 }
+.msg-line.l1 {
+  color: #ffe8b4;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55), 0 0 16px rgba(255, 190, 90, 0.38);
+}
 .msg-from {
-  margin: 10px 0 0;
+  margin: 7px 0 0;
   text-align: center;
   line-height: 1.2;
 }
@@ -375,6 +517,7 @@ body.opened .star-btn::before { animation: none; opacity: 0; }
   background:
     radial-gradient(760px 380px at 50% -6%, rgba(56, 132, 206, 0.2), transparent 70%),
     radial-gradient(600px 300px at 15% 32%, rgba(80, 230, 190, 0.08), transparent 70%),
+    radial-gradient(520px 280px at 88% 20%, rgba(255, 150, 170, 0.07), transparent 70%),
     linear-gradient(180deg, #081634 0%, #071230 45%, #040a1c 100%);
 }
 .share-section::after {
@@ -631,36 +774,59 @@ body.opened .share-section { display: block; animation: shareIn 0.9s ease 0.15s 
   line-height: 1.8;
 }
 
-/* ───────── 작은 화면 / 짧은 화면 보정 ───────── */
+/* ───────── 화면 크기별 보정 ───────── */
 @media (max-width: 370px) {
   .share-form { flex-wrap: wrap; }
   .share-form input { flex: 1 1 100%; }
   .btn-primary { flex: 1 1 100%; }
   .link-actions { flex-direction: column; }
+  .message { padding: 13px 14px 13px; width: 94vw; }
+  .msg-lead-line { font-size: clamp(0.84rem, 3.95vw, 0.96rem); }
+  .msg-line { font-size: clamp(0.96rem, 4.3vw, 1.08rem); }
 }
 @media (max-height: 640px) {
   .greeting-name { font-size: calc(clamp(1.65rem, 7.4vw, 3.2rem) * var(--name-k)); }
   .greeting-tail { font-size: clamp(0.86rem, 2.2vw, 1.1rem); }
-  .message { padding: 14px 18px 12px; top: 42%; }
-  .msg-title { margin-bottom: 6px; font-size: clamp(1.5rem, 5.4vw, 2rem); }
-  .msg-line { margin: 2px 0; }
-  .msg-from { margin-top: 6px; }
+  .message { top: calc(var(--safe-top) + 74px); padding: 11px 16px 11px; }
+  .msg-title { margin-bottom: 3px; font-size: clamp(1.55rem, 5.2vw, 2rem); }
+  .msg-lead-line { line-height: 1.42; }
+  .msg-divider { margin: 4px auto 3px; }
+  .msg-line { margin: 1px 0; line-height: 1.4; }
+  .msg-from { margin-top: 4px; }
+  .msg-corner.tl, .msg-corner.tr { top: 6px; }
+  .msg-corner.bl, .msg-corner.br { bottom: 6px; }
 }
 @media (max-height: 640px) and (min-width: 1100px) {
   .message { top: 48%; }
 }
+@media (max-width: 1099px) and (max-height: 700px) {
+  .message { top: calc(var(--safe-top) + 78px); }
+}
+
+/* 넓은 화면: 카드를 트리 왼쪽에 세워 켜진 트리와 선물을 온전히 보여 줌 */
 @media (min-width: 1100px) {
   .message {
-    left: 5vw;
+    left: clamp(28px, 4.5vw, 96px);
     top: 48%;
-    width: min(29vw, 420px);
+    width: clamp(360px, 30vw, 430px);
+    padding: 22px 24px 20px;
     transform: translate(0, -50%) scale(0.94);
+    transform-origin: 0 50%;
   }
   body.opened .message { transform: translate(0, -50%) scale(1); }
+  .msg-deco { margin-bottom: 5px; }
+  .msg-title { font-size: clamp(2rem, 2.2vw, 2.5rem); margin-bottom: 8px; }
+  .msg-lead-line { font-size: clamp(0.94rem, 0.9vw + 0.35rem, 1.06rem); }
+  .msg-divider { margin: 10px auto 7px; }
+  .msg-line { font-size: clamp(1.06rem, 1.1vw + 0.4rem, 1.22rem); margin: 3px 0; }
+  .msg-from { margin-top: 10px; }
+  .from-inner { font-size: clamp(1.5rem, 1.6vw + 0.6rem, 1.8rem); }
+  .msg-corner { font-size: 12px; }
 }
 
 /* 움직임 줄이기 설정 존중 */
 @media (prefers-reduced-motion: reduce) {
-  .star-btn svg, .star-btn::before, .hint, .cue-arrow { animation: none; }
+  .star-btn svg, .star-btn::before, .hint, .cue-arrow, .message::after, .msg-corner { animation: none; }
+  body.opened .msg-corner { opacity: 0.8; }
   body.opened .message, body.opened .message > * { transition-duration: 0.01s; transition-delay: 0s; }
 }
